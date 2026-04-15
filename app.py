@@ -73,6 +73,8 @@ def load_test():
 @st.cache_data(ttl=3600)
 def get_prices(tickers, start, end):
     raw = yf.download(tickers, start=start, end=end, auto_adjust=True, progress=False)
+    if raw is None or raw.empty:
+        return pd.DataFrame()
     return raw["Close"]
 
 df = load_data()
@@ -192,7 +194,7 @@ with tab1:
             rl = ["Pre-momentum 3d","Pre-momentum 5d","Own sentiment","Peer spillover","Low VIX","SPY return"]
             fig_r = go.Figure(go.Scatterpolar(r=rv+[rv[0]], theta=rl+[rl[0]], fill='toself',
                 fillcolor='rgba(0,255,136,0.06)', line=dict(color='#00ff88',width=2), marker=dict(color='#00ff88',size=6)))
-            fig_r.update_layout(**T(300), polar=dict(bgcolor="#0d1117",
+            fig_r.update_layout(T(300), polar=dict(bgcolor="#0d1117",
                 radialaxis=dict(visible=True,range=[0,1],gridcolor="#1a1f2e",color="#8892a0"),
                 angularaxis=dict(gridcolor="#1a1f2e",color="#8892a0",tickfont=dict(size=10,color="#8892a0"))))
             st.plotly_chart(fig_r, use_container_width=True)
@@ -209,7 +211,7 @@ with tab1:
                                steps=[dict(range=[-1,0],color="rgba(255,68,68,0.06)"),
                                       dict(range=[0,1],color=f"rgba({'0,180,216' if col_n==1 else '245,158,11'},0.06)")])
                 ),row=1,col=col_n)
-            fig_g.update_layout(**T(300))
+            fig_g.update_layout(T(300))
             st.plotly_chart(fig_g, use_container_width=True)
 
 # ══════════════════════════════════
@@ -241,7 +243,7 @@ with tab2:
                 textposition="outside", textfont=dict(family="Syne",color="#c9d1d9",size=12),
                 name=r["ticker"], showlegend=False))
         fig_t.add_hline(y=0, line_color="#8892a0", line_width=1)
-        fig_t.update_layout(**T(340), barmode="group", yaxis_title="Actual 5-day return (%)")
+        fig_t.update_layout(T(340), barmode="group", yaxis_title="Actual 5-day return (%)")
         fig_t.update_xaxes(gridcolor="#1a1f2e", linecolor="#1a1f2e", tickfont=dict(color="#8892a0",size=12,family="Syne"))
         fig_t.update_yaxes(gridcolor="#1a1f2e", linecolor="#1a1f2e", tickfont=dict(color="#8892a0"))
         st.plotly_chart(fig_t, use_container_width=True)
@@ -285,7 +287,7 @@ with tab3:
             for _,r in tdf.iterrows():
                 fig_s.add_vline(x=r["earnings_date"], line_width=1, line_dash="dot",
                     line_color="#00ff88" if r["label"]==1 else "#ff4444", opacity=0.18)
-        fig_s.update_layout(**T(360), hovermode="x unified",
+        fig_s.update_layout(T(360), hovermode="x unified",
             legend=dict(bgcolor="#0d1117",bordercolor="#1a1f2e",borderwidth=1,font=dict(color="#8892a0")),
             yaxis_title="Sentiment score")
         fig_s.update_xaxes(gridcolor="#1a1f2e",linecolor="#1a1f2e",tickfont=dict(color="#8892a0"))
@@ -303,7 +305,7 @@ with tab3:
                 hovertemplate=f"<b>{t}</b><br>Sentiment: %{{x:.3f}}<br>Return: %{{y:.1f}}%<extra></extra>"))
         fig_sc.add_hline(y=0, line_color="#8892a0", line_width=1, line_dash="dot")
         fig_sc.add_vline(x=0, line_color="#8892a0", line_width=1, line_dash="dot")
-        fig_sc.update_layout(**T(320), xaxis_title="Pre-earnings sentiment score", yaxis_title="5-day post-earnings return (%)",
+        fig_sc.update_layout(T(320), xaxis_title="Pre-earnings sentiment score", yaxis_title="5-day post-earnings return (%)",
             legend=dict(bgcolor="#0d1117",bordercolor="#1a1f2e",borderwidth=1,font=dict(color="#8892a0")))
         fig_sc.update_xaxes(gridcolor="#1a1f2e",linecolor="#1a1f2e",tickfont=dict(color="#8892a0"))
         fig_sc.update_yaxes(gridcolor="#1a1f2e",linecolor="#1a1f2e",tickfont=dict(color="#8892a0"))
@@ -329,7 +331,7 @@ with tab4:
             text=[f"{v:+.3f}" for v in spdf["corr"]],
             textposition="outside", textfont=dict(family="Syne",color="#c9d1d9",size=12)))
         fig_sp.add_vline(x=0, line_color="#8892a0", line_width=1)
-        fig_sp.update_layout(**T(360), xaxis_title="Pearson correlation with NVDA sentiment",
+        fig_sp.update_layout(T(360), xaxis_title="Pearson correlation with NVDA sentiment",
             title=dict(text="When NVIDIA hype rises → which stocks follow?",font=dict(color="#c9d1d9",family="Syne",size=13)))
         fig_sp.update_xaxes(range=[-0.9,0.9],gridcolor="#1a1f2e",linecolor="#1a1f2e",tickfont=dict(color="#8892a0"))
         fig_sp.update_yaxes(gridcolor="#1a1f2e",linecolor="#1a1f2e",tickfont=dict(color="#c9d1d9",family="Syne",size=12))
@@ -348,7 +350,7 @@ with tab4:
         colorscale=[[0,"#ff4444"],[0.5,"#1a1f2e"],[1,"#00ff88"]], zmid=0,
         text=cm.values.astype(float).round(2), texttemplate="%{text}",
         textfont=dict(size=10,family="Syne",color="#c9d1d9")))
-    fig_h.update_layout(**T(420), xaxis_title="Target company", yaxis_title="Sentiment source")
+    fig_h.update_layout(T(420), xaxis_title="Target company", yaxis_title="Sentiment source")
     fig_h.update_xaxes(gridcolor="#1a1f2e",linecolor="#1a1f2e",tickfont=dict(color="#8892a0"))
     fig_h.update_yaxes(gridcolor="#1a1f2e",linecolor="#1a1f2e",tickfont=dict(color="#8892a0"))
     st.plotly_chart(fig_h, use_container_width=True)
@@ -372,7 +374,7 @@ with tab5:
     fig_m.add_hline(y=50, line_dash="dot", line_color="#8892a0", line_width=1,
         annotation_text="50% = coin flip", annotation_font=dict(color="#8892a0",size=10),
         annotation_position="top right")
-    fig_m.update_layout(**T(380), barmode="group", yaxis_title="Cross-validated accuracy (%)")
+    fig_m.update_layout(T(380), barmode="group", yaxis_title="Cross-validated accuracy (%)")
     fig_m.update_xaxes(gridcolor="#1a1f2e",linecolor="#1a1f2e",tickfont=dict(color="#8892a0",size=10))
     fig_m.update_yaxes(range=[30,70],gridcolor="#1a1f2e",linecolor="#1a1f2e",tickfont=dict(color="#8892a0"))
     st.plotly_chart(fig_m, use_container_width=True)
@@ -397,7 +399,7 @@ with tab5:
         marker=dict(color=["#00ff88" if any(k in f for k in ["entiment","pillover"]) else "#00b4d8" for f in fi["f"]], opacity=0.85, line=dict(width=0)),
         text=[f"{v:.0%}" for v in fi["v"]], textposition="outside",
         textfont=dict(family="Syne",color="#c9d1d9",size=12)))
-    fig_fi.update_layout(**T(280))
+    fig_fi.update_layout(T(280))
     fig_fi.update_xaxes(range=[0,0.3],gridcolor="#1a1f2e",linecolor="#1a1f2e",title="Importance",tickfont=dict(color="#8892a0"))
     fig_fi.update_yaxes(gridcolor="#1a1f2e",linecolor="#1a1f2e",tickfont=dict(color="#c9d1d9",family="Syne",size=11))
     st.plotly_chart(fig_fi, use_container_width=True)
@@ -422,6 +424,9 @@ with tab6:
         try:
             if chart_type == "Candlestick" and len(sel_stocks)==1:
                 raw = yf.download(sel_stocks[0], start=start, end="2026-04-04", auto_adjust=True, progress=False)
+                if raw is None or raw.empty:
+                    st.error("Could not load candlestick data.")
+                    st.stop()
                 fig_p = go.Figure(go.Candlestick(
                     x=raw.index, open=raw["Open"], high=raw["High"],
                     low=raw["Low"], close=raw["Close"],
@@ -430,7 +435,7 @@ with tab6:
                 ))
             else:
                 prices = get_prices(sel_stocks, start, "2026-04-04")
-                if len(sel_stocks)==1:
+                if len(sel_stocks)==1 and isinstance(prices, pd.Series):
                     prices = prices.to_frame(name=sel_stocks[0])
                 fig_p = go.Figure()
                 for i,t in enumerate(sel_stocks):
@@ -452,7 +457,7 @@ with tab6:
                         fig_p.add_vline(x=r["earnings_date"], line_width=1, line_dash="dot",
                             line_color="#00ff88" if r["label"]==1 else "#ff4444", opacity=0.25)
 
-            fig_p.update_layout(**T(460), hovermode="x unified",
+            fig_p.update_layout(T(460), hovermode="x unified",
                 legend=dict(bgcolor="#0d1117",bordercolor="#1a1f2e",borderwidth=1,font=dict(color="#8892a0")),
                 yaxis_title="Price (USD)")
             fig_p.update_xaxes(gridcolor="#1a1f2e",linecolor="#1a1f2e",tickfont=dict(color="#8892a0"),rangeslider_visible=False)
@@ -463,7 +468,7 @@ with tab6:
             # Price stats
             st.markdown('<div class="sec">Price statistics</div>', unsafe_allow_html=True)
             prices2 = get_prices(sel_stocks, start, "2026-04-04")
-            if len(sel_stocks)==1: prices2 = prices2.to_frame(name=sel_stocks[0])
+            if len(sel_stocks)==1 and isinstance(prices2, pd.Series): prices2 = prices2.to_frame(name=sel_stocks[0])
             stat_cols = st.columns(len(sel_stocks))
             for i,t in enumerate(sel_stocks):
                 if t not in prices2.columns: continue
